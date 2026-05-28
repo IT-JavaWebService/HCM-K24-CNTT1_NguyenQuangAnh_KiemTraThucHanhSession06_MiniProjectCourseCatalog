@@ -1,11 +1,14 @@
 package com.example.demo.controller;
 
+
 import com.example.demo.dto.request.CourseRequestDTO;
 import com.example.demo.dto.response.CourseResponseDTO;
 import com.example.demo.service.CourseService;
+import com.example.demo.service.FileStorageService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -15,9 +18,11 @@ import java.util.Map;
 public class CourseController {
 
     private final CourseService courseService;
+    private final FileStorageService fileStorageService;
 
-    public CourseController(CourseService courseService) {
+    public CourseController(CourseService courseService, FileStorageService fileStorageService) {
         this.courseService = courseService;
+        this.fileStorageService = fileStorageService;
     }
 
     @GetMapping
@@ -62,5 +67,15 @@ public class CourseController {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
+    }
+
+    @PostMapping("/{id}/upload")
+    public ResponseEntity<String> uploadFile(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        try {
+            String fileName = fileStorageService.save(file);
+            return ResponseEntity.ok("File uploaded successfully: " + fileName);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
     }
 }
